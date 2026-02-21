@@ -1,0 +1,14 @@
+{
+  "name": "claude-electron-agent",
+  "version": "0.1.0",
+  "main": "main.js",
+  "private": true,
+  "scripts": { "start": "electron ." },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.1",
+    "cors": "^2.8.6",
+    "dotenv": "^16.4.5",
+    "electron": "^30.0.0",
+    "express": "^5.2.1"
+  }
+}

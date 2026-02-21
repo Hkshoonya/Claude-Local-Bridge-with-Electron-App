@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.DS_Store
+.env
+.claude-bridge-setup.json
+output.ndjson
+result.txt
+.next/
+node-v*/
+node*.zip

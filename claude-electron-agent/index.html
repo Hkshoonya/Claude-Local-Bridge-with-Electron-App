@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Claude Agent (Electron 11)</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 16px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+        }
+
+        #out {
+            white-space: pre-wrap;
+            border: 1px solid #ddd;
+            padding: 12px;
+            margin-top: 12px;
+            height: 360px;
+            overflow: auto;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        input {
+            padding: 6px;
+        }
+
+        button {
+            padding: 8px 12px;
+        }
+
+        small {
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Claude Agent (local dev + sellable BYOK)</h2>
+
+    <div class="row">
+        <label>Model:</label>
+        <input id="model" value="claude-opus-4-6" />
+        <label>Tools:</label>
+        <input id="tools" value="Read,Edit,Bash,Glob,Grep" style="min-width:320px" />
+        <button id="run">Run</button>
+    </div>
+
+    <p><small>
+            If <code>ANTHROPIC_API_KEY</code> is set, this uses API billing. If not set, it may use your local Claude
+            Code session (personal machine only).
+        </small></p>
+
+    <textarea id="prompt">Scan this repo and summarize what it does. Then list the 3 riskiest files.</textarea>
+
+    <div id="out"></div>
+
+    <script src="./renderer.js"></script>
+</body>
+
+</html>

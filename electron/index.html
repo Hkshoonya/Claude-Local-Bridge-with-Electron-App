@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude Local Bridge</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --border: #2d3a4d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-hover: #79b8ff;
+      --success: #3fb950;
+      --error: #f85149;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    h2 {
+      margin: 0 0 20px;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 14px;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+      font-family: inherit;
+    }
+    .row { display: flex; gap: 16px; align-items: flex-end; }
+    .row > div { flex: 1; }
+    button {
+      padding: 10px 20px;
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+    }
+    button:hover { background: var(--accent-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    #out {
+      white-space: pre-wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      height: 360px;
+      overflow: auto;
+      margin-top: 16px;
+      font-family: "Consolas", "Monaco", monospace;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .pill.status { background: var(--surface); border: 1px solid var(--border); }
+    .pill.status.running { background: rgba(63, 185, 80, 0.2); border-color: var(--success); color: var(--success); }
+    .pill.status.failed { background: rgba(248, 81, 73, 0.2); border-color: var(--error); color: var(--error); }
+    .pill.license { background: rgba(88, 166, 255, 0.15); border: 1px solid var(--accent); color: var(--accent); }
+    .hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 16px;
+    }
+    .hint code { background: var(--surface); padding: 2px 6px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h2>Claude Local Bridge</h2>
+
+  <div class="row">
+    <div>
+      <label>Bridge port</label>
+      <input id="port" type="text" value="7331" />
+    </div>
+    <div>
+      <label>Model</label>
+      <input id="model" type="text" value="claude-3-5-sonnet-20241022" placeholder="claude-3-5-sonnet-20241022" />
+    </div>
+  </div>
+
+  <div style="margin-top: 16px;">
+    <label>Tools</label>
+    <input id="tools" type="text" value="—" disabled title="Messages API: no tools" />
+  </div>
+
+  <div style="margin-top: 16px;">
+    <label>Prompt</label>
+    <textarea id="prompt">Summarize this project and list the top 3 risky spots.</textarea>
+  </div>
+
+  <button id="run">Run Agent</button>
+  <div class="bar">
+    <span class="pill status" id="status">idle</span>
+    <span class="pill license" id="license">license: unknown</span>
+  </div>
+
+  <div id="out"></div>
+
+  <p class="hint">
+    First run: click Run and paste <code>license.json</code> then <code>license.sig.b64</code> (one-time). They’ll be cached locally.
+  </p>
+
+  <script src="./renderer.js"></script>
+</body>
+</html>
