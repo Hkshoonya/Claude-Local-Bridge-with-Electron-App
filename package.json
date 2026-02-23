@@ -12,7 +12,8 @@
     "start:bridge": "node bridge/bridge.js",
     "start:electron": "electron .",
     "clean:license": "node tools/clean_license.js",
-    "verify:cli": "node tools/verify-cli-mode.js"
+    "verify:cli": "node tools/verify-cli-mode.js",
+    "server": "node server/api-server.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.32.1",

@@ -22,9 +22,14 @@ export default function Home() {
         setIsLoading(true);
 
         try {
-            const res = await fetch("http://localhost:4000/agent", {
+            const apiUrl = process.env.NEXT_PUBLIC_AGENT_API_URL || "http://localhost:4000";
+            const apiKey = process.env.NEXT_PUBLIC_AGENT_API_KEY;
+            const headers = { "Content-Type": "application/json" };
+            if (apiKey) headers["Authorization"] = `Bearer ${apiKey}`;
+
+            const res = await fetch(`${apiUrl.replace(/\/$/, "")}/agent`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers,
                 body: JSON.stringify({ prompt: userMessage })
             });
 
@@ -121,7 +126,7 @@ export default function Home() {
                 <div>
                     <h1>Claude Local Developer Agent</h1>
                     <span style={{ fontSize: "0.85em", color: "var(--text-secondary)", marginTop: "4px", display: "block" }}>
-                        Execute requests against: <strong style={{ color: "var(--accent-hover)", userSelect: "all" }}>http://localhost:4000/agent</strong>
+                        API: <strong style={{ color: "var(--accent-hover)", userSelect: "all" }}>{process.env.NEXT_PUBLIC_AGENT_API_URL || "http://localhost:4000"}/agent</strong>
                     </span>
                 </div>
             </div>

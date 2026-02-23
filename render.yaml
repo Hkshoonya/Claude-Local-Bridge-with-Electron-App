@@ -1,0 +1,15 @@
+# Render.com Blueprint - deploy Claude Personal API
+# See docs/DEPLOYMENT.md
+services:
+  - type: web
+    name: claude-personal-api
+    env: node
+    buildCommand: npm install
+    startCommand: node server/api-server.js
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: SERVER_API_KEY
+        generateValue: true
+      - key: NODE_ENV
+        value: production

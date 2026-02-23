@@ -3,9 +3,10 @@
  * Spawns the official `claude` CLI and parses stdout instead of using the Messages API.
  * Uses the CLI's native OAuth (Claude Code subscription) - no ANTHROPIC_API_KEY needed.
  *
- * Requires: claude CLI installed (winget install Anthropic.ClaudeCode, brew install --cask claude-code, or npm i -g @anthropic-ai/claude-code)
- *
- * Windows: Uses shell:true so claude/claude.cmd is resolved via PATH. Ensure Claude Code is in PATH.
+ * Requires: claude CLI installed
+ *   - Windows: winget install Anthropic.ClaudeCode
+ *   - macOS: brew install --cask claude-code
+ *   - Linux: curl -fsSL https://claude.ai/install.sh | bash
  */
 const { spawn } = require("child_process");
 

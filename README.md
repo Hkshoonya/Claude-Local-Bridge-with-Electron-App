@@ -1,6 +1,8 @@
 # Claude Local Bridge (Electron)
 
-A desktop app that runs Claude locally behind a license-protected HTTP bridge. Two UI flows and two auth modes:
+A desktop app that runs Claude locally behind a license-protected HTTP bridge. Supports **Windows, macOS, and Linux/Unix**.
+
+**Two UI flows and two auth modes:**
 
 - **Flow 1 (License-protected)**: Express bridge → Electron form UI
 - **Flow 2 (Dev/Chat UI)**: Next.js chat UI → `claude-electron-agent` (embedded API, no license)
@@ -70,6 +72,22 @@ This starts the Next.js UI server and the `claude-electron-agent` Electron app. 
 
 ---
 
+## Cloud Deployment: Personal API Server
+
+Deploy the API on a cloud server and call it from your local machine. **Linux/Unix**: you can install directly on cloud, authenticate on the server, and choose **CLI or API** as the backend. Clients use either the **CLI** (`scripts/call-remote-api.js`) or the **HTTP API** (curl, Chat UI).
+
+| Command | Description |
+|---------|-------------|
+| `npm run server` | Start API server locally (port 7331) |
+
+**Deploy to cloud (Render, Railway, Docker, Linux/Unix VPS):** See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** for full steps.
+
+- **Linux/Unix VPS:** Install directly on cloud, authenticate on the server (CLI: `claude` OAuth; API: `ANTHROPIC_API_KEY`). Choose **CLI** (`USE_CLAUDE_CLI=1`) or **API** — both supported.
+- **Docker / Render:** API only (`ANTHROPIC_API_KEY`). CLI not available in containers.
+- Optional `SERVER_API_KEY` for client auth.
+
+---
+
 ## Project Structure
 
 ```
@@ -84,6 +102,13 @@ This starts the Next.js UI server and the `claude-electron-agent` Electron app. 
 │   └── index.html
 ├── claude-chat-ui/      # Flow 2: Next.js chat UI
 ├── claude-electron-agent/ # Flow 2: Electron + API (port 4000)
+├── server/
+│   ├── api-server.js    # Cloud API server (deploy to Render, Docker, etc.)
+│   └── package.json
+├── docs/
+│   └── DEPLOYMENT.md    # Full deployment guide
+├── scripts/
+│   └── call-remote-api.js  # CLI client for remote API
 ├── tools/
 │   ├── bootstrap.js     # First-run setup (env, license, backend)
 │   ├── run_all.js       # Starts bridge + Electron (Flow 1)
