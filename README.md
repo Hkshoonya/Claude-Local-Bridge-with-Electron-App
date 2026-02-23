@@ -1,122 +1,206 @@
-# Claude Local Bridge (Electron)
+<p align="center">
+  <img src="https://img.shields.io/badge/Claude-Anthropic-green?style=for-the-badge" alt="Claude" />
+  <img src="https://img.shields.io/badge/Electron-47848F?style=for-the-badge&logo=electron&logoColor=white" alt="Electron" />
+  <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js" />
+  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-blue?style=for-the-badge" alt="Platform" />
+</p>
 
-A desktop app that runs Claude locally behind a license-protected HTTP bridge. Supports **Windows, macOS, and Linux/Unix**.
+<h1 align="center">Claude Local Bridge (Electron)</h1>
+<p align="center">
+  <strong>Run Claude locally as a desktop app with a license-protected HTTP bridge — or deploy to the cloud as your personal API.</strong>
+</p>
 
-**Two UI flows and two auth modes:**
-
-- **Flow 1 (License-protected)**: Express bridge → Electron form UI
-- **Flow 2 (Dev/Chat UI)**: Next.js chat UI → `claude-electron-agent` (embedded API, no license)
-
-**Auth modes:**
-- **Messages API** (default): Uses `ANTHROPIC_API_KEY` — get key from [Claude Console](https://console.anthropic.com/).
-- **Claude CLI** (Conductor-style): Spawns the official `claude` CLI; uses your Claude Code OAuth — no API key needed. Set `USE_CLAUDE_CLI=1` and install the CLI.
+<p align="center">
+  Supports two UI flows, two auth modes, and cloud deployment with CLI or API access.
+</p>
 
 ---
 
-## Flow 1: License-Protected Bridge + Simple Form UI
+## Description
 
-| Component | Port | Description |
-|-----------|------|-------------|
-| Bridge | 7331 | Express server, `/auth` (license) + `/agent` (streaming NDJSON) |
-| Electron | — | Loads local `electron/index.html` with prompt form |
+**Claude Local Bridge** is a desktop application that brings [Claude](https://claude.ai) to your machine behind a local HTTP bridge. Use it with a **license-protected** form UI, a **chat-style** Next.js interface, or deploy it to a **cloud server** and access it via CLI or HTTP API — all with your choice of **Messages API** (API key) or **Claude CLI** (OAuth).
 
-### Quick start
+| Capability | Description |
+|------------|-------------|
+| **Desktop** | Electron app for Windows, macOS, and Linux/Unix |
+| **License protection** | Flow 1 uses Ed25519-signed licenses with expiry checks |
+| **Two auth modes** | Messages API (API key) or Claude CLI (OAuth) |
+| **Cloud deployment** | Deploy to Render, Docker, or Linux/Unix VPS |
+| **CLI + API** | Access via terminal script or HTTP (curl, Chat UI) |
+
+---
+
+## Features
+
+- **Flow 1 (License-protected)** — Express bridge + Electron form UI; paste license to unlock
+- **Flow 2 (Dev/Chat)** — Next.js chat UI + Claude Electron Agent; no license required
+- **Messages API** — Use `ANTHROPIC_API_KEY` from [Claude Console](https://console.anthropic.com/)
+- **Claude CLI** — Use `USE_CLAUDE_CLI=1`; spawns official `claude` CLI with OAuth (no API key)
+- **Cloud API** — Deploy `server/api-server.js` to expose Claude as a personal API
+- **Linux/Unix VPS** — Install on cloud, authenticate on server, choose CLI or API backend
+
+---
+
+## Architecture
+
+### Flow 1: License-Protected Bridge + Electron Form UI
+
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│                          YOUR MACHINE (Desktop)                           │
+│                                                                          │
+│  ┌─────────────┐      HTTP (localhost:7331)      ┌─────────────────────┐ │
+│  │   Electron  │ ◄──────────────────────────────►│   Express Bridge    │ │
+│  │  Form UI    │    /auth (license)              │   Port 7331         │ │
+│  │             │    /agent (NDJSON stream)       │   Ed25519 license   │ │
+│  └─────────────┘                                 └──────────┬──────────┘ │
+│                                                             │            │
+│                                                             ▼            │
+│                                              ┌──────────────────────────┐│
+│                                              │  Backend (pick one)      ││
+│                                              │  • Messages API (key)    ││
+│                                              │  • Claude CLI (OAuth)    ││
+│                                              └──────────────────────────┘│
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+### Flow 2: Next.js Chat UI + Claude Electron Agent
+
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│                          YOUR MACHINE (Desktop)                           │
+│                                                                          │
+│  ┌──────────────────┐      HTTP :3000       ┌─────────────────────────┐  │
+│  │  Next.js         │ ◄────────────────────►│  Claude Electron Agent  │  │
+│  │  Chat UI         │   loads in window     │  Port 4000 (internal)   │  │
+│  │  (React)         │                       │  Embedded API           │  │
+│  └──────────────────┘                       └────────────┬────────────┘  │
+│                                                           │              │
+│                                                           ▼              │
+│                                            ┌────────────────────────────┐│
+│                                            │  Backend (pick one)        ││
+│                                            │  • Messages API (key)      ││
+│                                            │  • Claude CLI (OAuth)      ││
+│                                            └────────────────────────────┘│
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+### Cloud Deployment: Personal API Server
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│  Cloud Server (Linux/Unix VPS, Render, Docker)                          │
+│  ┌───────────────────────────────────────────────────────────────────┐  │
+│  │  server/api-server.js                                              │  │
+│  │  • CLI mode: spawns claude (OAuth, no API key)                     │  │
+│  │  • API mode: ANTHROPIC_API_KEY (Messages API)                      │  │
+│  │  • Optional SERVER_API_KEY for client auth                         │  │
+│  │  • Exposes POST /agent (NDJSON stream)                             │  │
+│  └───────────────────────────────────────────────────────────────────┘  │
+└───────────────────────────────────────┬─────────────────────────────────┘
+                                        │ HTTPS
+                                        ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│  Local Machine / Clients                                                 │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────────┐ │
+│  │  Chat UI    │  │  call-      │  │  curl       │  │  fetch / code   │ │
+│  │  (Next.js)  │  │  remote-    │  │             │  │                 │ │
+│  │             │  │  api.js     │  │             │  │                 │ │
+│  └─────────────┘  └─────────────┘  └─────────────┘  └─────────────────┘ │
+│       API              CLI            API               API             │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Quick Start
+
+### Flow 1 — License-protected bridge + Electron
 
 ```bash
 npm start
 ```
 
-First run: bootstrap creates .env (if missing), runs license init (if needed), verifies backend. On later runs, setup is skipped. When you click **Run**, paste `license.json` and `license.sig.b64` from `~/.claude_local_bridge_license` (cached locally).
+First run: bootstrap creates `.env`, runs license init if needed, verifies backend. When you click **Run**, paste `license.json` and `license.sig.b64` from `~/.claude_local_bridge_license`.
 
-### Commands
-
-| Command | Description |
-|---------|-------------|
-| `npm start` | Starts bridge (7331) and Electron window |
-| `npm run bridge` | Bridge only |
-| `npm run electron` | Electron only (bridge must be running separately) |
-| `npm run init:license` | Create dev license bundle in `~/.claude_local_bridge_license` |
-| `npm run clean:license` | Remove license files |
-
-### Config
-
-- `.env`: `BRIDGE_PORT=7331`, optional `LICENSE_DIR`
-- Auth: either **`ANTHROPIC_API_KEY`** (Messages API) or **`USE_CLAUDE_CLI=1`** (spawn claude CLI, OAuth — no key)
-- License dir: `~/.claude_local_bridge_license` or `LICENSE_DIR`
-
----
-
-## Flow 2: Next.js Chat UI + Claude Electron Agent
-
-| Component | Port | Description |
-|-----------|------|-------------|
-| Next.js UI | 3000 | Chat-style interface |
-| Claude Electron Agent | 4000 | Electron app with embedded API, loads Next.js in window |
-
-### Quick start
+### Flow 2 — Chat UI (no license)
 
 ```bash
 npm run start:chat
 # or: node start.js
 ```
 
-This starts the Next.js UI server and the `claude-electron-agent` Electron app. No license required.
+Starts Next.js UI and the Claude Electron Agent. Bootstrap runs automatically on first run.
 
-**Auth:** Use either:
-- `ANTHROPIC_API_KEY` in `.env` — Messages API (get key from [Claude Console](https://console.anthropic.com/))
-- `USE_CLAUDE_CLI=1` — Conductor-style: spawns the official `claude` CLI (uses Claude Code OAuth, no API key). Requires claude CLI on PATH: `winget install Anthropic.ClaudeCode` or `brew install --cask claude-code`.
-
-**First run:** Bootstrap runs automatically (steps 1–3: .env, backend check). On later runs, setup is skipped if everything works.
-
-**Windows:** Run `Run Claude Agent.bat` or `npm run start:chat`. Verify CLI mode: `npm run verify:cli`.
+**Windows:** Use `Run Claude Agent.bat` or `npm run start:chat`. Verify CLI mode: `npm run verify:cli`.
 
 ---
 
-## Cloud Deployment: Personal API Server
-
-Deploy the API on a cloud server and call it from your local machine. **Linux/Unix**: you can install directly on cloud, authenticate on the server, and choose **CLI or API** as the backend. Clients use either the **CLI** (`scripts/call-remote-api.js`) or the **HTTP API** (curl, Chat UI).
+## Commands
 
 | Command | Description |
 |---------|-------------|
-| `npm run server` | Start API server locally (port 7331) |
+| `npm start` | Flow 1: Starts bridge (7331) + Electron window |
+| `npm run start:chat` | Flow 2: Starts Next.js UI + Claude Electron Agent |
+| `npm run bridge` | Bridge only (port 7331) |
+| `npm run electron` | Electron only (bridge must run separately) |
+| `npm run server` | Cloud API server (port 7331) — deploy to cloud |
+| `npm run init:license` | Create dev license in `~/.claude_local_bridge_license` |
+| `npm run clean:license` | Remove license files |
+| `npm run verify:cli` | Verify Claude CLI mode works |
 
-**Deploy to cloud (Render, Railway, Docker, Linux/Unix VPS):** See **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** for full steps.
+---
 
-- **Linux/Unix VPS:** Install directly on cloud, authenticate on the server (CLI: `claude` OAuth; API: `ANTHROPIC_API_KEY`). Choose **CLI** (`USE_CLAUDE_CLI=1`) or **API** — both supported.
-- **Docker / Render:** API only (`ANTHROPIC_API_KEY`). CLI not available in containers.
-- Optional `SERVER_API_KEY` for client auth.
+## Configuration
+
+| Variable | Description |
+|----------|-------------|
+| `ANTHROPIC_API_KEY` | Messages API — get from [Claude Console](https://console.anthropic.com/) |
+| `USE_CLAUDE_CLI` | Set to `1` to use Claude CLI (OAuth, no API key) |
+| `BRIDGE_PORT` | Bridge port (default `7331`) |
+| `SERVER_API_KEY` | Optional — required for cloud API client auth |
+| `LICENSE_DIR` | License directory (default `~/.claude_local_bridge_license`) |
+
+---
+
+## Cloud Deployment
+
+Deploy the API on Render, Docker, or a Linux/Unix VPS. **Linux/Unix**: install directly on cloud, authenticate on the server, and choose **CLI or API** as the backend. Clients use either the **CLI** (`scripts/call-remote-api.js`) or the **HTTP API**.
+
+| Platform | Backend | Notes |
+|----------|---------|-------|
+| Linux/Unix VPS | CLI or API | Install CLI, auth once, or use `ANTHROPIC_API_KEY` |
+| Docker / Render | API only | `ANTHROPIC_API_KEY` required; CLI not in containers |
+
+📖 **Full guide:** [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
 
 ---
 
 ## Project Structure
 
 ```
-├── bridge/              # Flow 1: Express bridge (port 7331)
-│   ├── bridge.js        # /health, POST /auth, POST /agent
-│   ├── license.js       # Ed25519 license verification
-│   └── state.json       # Clock rollback protection (in license dir)
-├── electron/            # Flow 1: Simple form UI
-│   ├── main.js
-│   ├── preload.js
-│   ├── renderer.js
+├── bridge/                 # Flow 1: Express bridge (port 7331)
+│   ├── bridge.js           # /health, POST /auth, POST /agent
+│   ├── license.js          # Ed25519 license verification
+│   └── state.json          # Clock rollback protection
+├── electron/               # Flow 1: Simple form UI
+│   ├── main.js, preload.js, renderer.js
 │   └── index.html
-├── claude-chat-ui/      # Flow 2: Next.js chat UI
-├── claude-electron-agent/ # Flow 2: Electron + API (port 4000)
+├── claude-chat-ui/         # Flow 2: Next.js chat UI
+├── claude-electron-agent/  # Flow 2: Electron + API (port 4000)
 ├── server/
-│   ├── api-server.js    # Cloud API server (deploy to Render, Docker, etc.)
+│   ├── api-server.js       # Cloud API server
 │   └── package.json
 ├── docs/
-│   └── DEPLOYMENT.md    # Full deployment guide
+│   └── DEPLOYMENT.md       # Cloud deployment guide
 ├── scripts/
 │   └── call-remote-api.js  # CLI client for remote API
 ├── tools/
-│   ├── bootstrap.js     # First-run setup (env, license, backend)
-│   ├── run_all.js       # Starts bridge + Electron (Flow 1)
-│   ├── claude-cli-runner.js  # Conductor-style: spawn claude CLI (OAuth)
-│   ├── init_license.js
-│   ├── clean_license.js
+│   ├── bootstrap.js        # First-run setup
+│   ├── claude-cli-runner.js
+│   ├── init_license.js, clean_license.js
 │   └── paths.js
-└── start.js             # Flow 2: Starts Next.js + claude-electron-agent
+└── start.js                # Flow 2 entry
 ```
 
 ---
